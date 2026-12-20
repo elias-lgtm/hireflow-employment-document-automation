@@ -9,17 +9,18 @@ from passport_cv.ocr import extract_mrz
 
 
 def valid_mrz():
-    first = "P<ETHDOE<<JANE<MARIA<<<<<<<<<<<<<<<<<<<<<<"
-    first = first.ljust(44, "<")[:44]
+    first = "P<ETHDOE<<JANE<MARIA".ljust(44, "<")
     number, dob, expiry = "AB1234567", "900101", "300101"
+    personal_number = "ABCDEFGHIJKLMN"
     second = (
         number + check_digit(number) + "ETH" + dob + check_digit(dob) + "F"
-        + expiry + check_digit(expiry) + "ABCDEFGHIJKLMNO"
+        + expiry + check_digit(expiry)
+        + personal_number + check_digit(personal_number)
     )
     composite = second[:10] + second[13:20] + second[21:43]
     second += check_digit(composite)
+    assert len(first) == 44 and len(second) == 44
     return first + "\n" + second
-
 
 def test_ocr_retries_until_check_digit_valid_candidate(monkeypatch, tmp_path):
     image_path = tmp_path / "passport.png"
