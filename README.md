@@ -11,7 +11,9 @@ A local-first Python application grown from an employment-agency workflow: read 
 - Word table population that preserves the first run's formatting in each target cell.
 - Passport photo placement at an explicit `{{PASSPORT_PHOTO}}` template placeholder.
 - Manual entry for date of issue and place of birth; neither is guessed.
+- Required applicant-data and template-label checks before a CV can be generated.
 - Safe output filenames, temporary-file saving, and a mandatory review reminder.
+- Existing CVs are protected from accidental replacement; use `--overwrite` only when replacement is intentional.
 
 ## Requirements
 Python 3.10+, Microsoft Word-compatible `.docx` template, and Tesseract OCR installed separately: https://github.com/tesseract-ocr/tesseract
@@ -27,7 +29,7 @@ pip install -e ".[dev]"
 ```powershell
 hireflow --passport .\passport.jpg --template .\template.docx --output-dir .\output --tesseract "C:\Program Files\Tesseract-OCR\tesseract.exe"
 ```
-The template should contain table rows with field labels such as `Passport Number`, `Nationality`, `Date of Birth`, `Sex`, and `Date of Expiry`. Add `{{PASSPORT_PHOTO}}` in a paragraph where the photo should be inserted. Date of issue and place of birth must be provided manually if required by the template.
+The template must contain table rows for `Full Name` (or `Name`), `Passport Number`, `Nationality`, `Date of Birth`, and `Date of Expiry`. HireFlow stops rather than creating a CV if required applicant data or one of these template labels is missing. Add optional rows such as `Sex`, `Date of Issue`, and `Place of Birth` when needed. Add `{{PASSPORT_PHOTO}}` in a paragraph where the photo should be inserted. Date of issue and place of birth must be provided manually if required by the template. If a CV with the same applicant filename already exists, generation stops; add `--overwrite` only after checking that replacing it is appropriate.
 
 ## Tests
 ```powershell
