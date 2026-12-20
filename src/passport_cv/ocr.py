@@ -1,5 +1,6 @@
 """OCR preprocessing for passport MRZ regions."""
 from pathlib import Path
+
 import cv2
 import pytesseract
 
