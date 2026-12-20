@@ -1,8 +1,12 @@
+import shutil
 from datetime import date
+from pathlib import Path
 
 import cv2
 import numpy as np
+import pytesseract
 import pytest
+from PIL import Image, ImageDraw, ImageFont
 
 from passport_cv.mrz import check_digit, parse_td3
 from passport_cv.ocr import extract_mrz
@@ -60,12 +64,6 @@ def test_ocr_rejects_too_small_image(tmp_path):
 
 
 def test_tesseract_reads_synthetic_mrz_characters(tmp_path):
-    import shutil
-    from pathlib import Path
-
-    from PIL import Image, ImageDraw, ImageFont
-    import pytesseract
-
     if shutil.which("tesseract") is None:
         pytest.skip("Tesseract is not installed")
     font_path = Path("/usr/share/fonts/truetype/dejavu/DejaVuSansMono.ttf")
