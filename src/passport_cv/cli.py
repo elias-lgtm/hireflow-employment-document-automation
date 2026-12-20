@@ -31,7 +31,7 @@ def review_applicant_fields(
             reviewed[label] = correction
 
     reviewed["Name"] = reviewed["Full Name"]
-    confirmation = input(
+    confirmation = input_fn(
         "\nAfter checking the passport, type GENERATE to create the draft CV: "
     ).strip()
     if confirmation != "GENERATE":
