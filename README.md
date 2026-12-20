@@ -1,5 +1,7 @@
 # HireFlow — Employment Document Automation
 
+[![HireFlow checks](https://github.com/elias-lgtm/hireflow-employment-document-automation/actions/workflows/tests.yml/badge.svg)](https://github.com/elias-lgtm/hireflow-employment-document-automation/actions/workflows/tests.yml)
+
 A local-first Python application grown from an employment-agency workflow: read passport MRZ details and prepare a draft applicant CV from a Word template.
 
 ## Capabilities
