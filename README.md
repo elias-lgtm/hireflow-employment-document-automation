@@ -11,6 +11,7 @@ A local-first Python application grown from an employment-agency workflow: read 
 - Word table population that preserves the first run's formatting in each target cell.
 - Passport photo placement at an explicit `{{PASSPORT_PHOTO}}` template placeholder.
 - Manual entry for date of issue and place of birth; neither is guessed.
+- Interactive pre-generation review: staff can correct extracted fields and must explicitly type `GENERATE` before a CV is created.
 - Required applicant-data and template-label checks before a CV can be generated.
 - Safe output filenames, temporary-file saving, and a mandatory review reminder.
 - Existing CVs are protected from accidental replacement; use `--overwrite` only when replacement is intentional.
@@ -29,7 +30,7 @@ pip install -e ".[dev]"
 ```powershell
 hireflow --passport .\passport.jpg --template .\template.docx --output-dir .\output --tesseract "C:\Program Files\Tesseract-OCR\tesseract.exe"
 ```
-The template must contain table rows for `Full Name` (or `Name`), `Passport Number`, `Nationality`, `Date of Birth`, and `Date of Expiry`. HireFlow stops rather than creating a CV if required applicant data or one of these template labels is missing. Add optional rows such as `Sex`, `Date of Issue`, and `Place of Birth` when needed. Add `{{PASSPORT_PHOTO}}` in a paragraph where the photo should be inserted. Date of issue and place of birth must be provided manually if required by the template. If a CV with the same applicant filename already exists, generation stops; add `--overwrite` only after checking that replacing it is appropriate.
+After OCR, HireFlow displays the extracted name, passport number, nationality, date of birth, sex, and expiry date for staff verification. Staff can correct values before continuing and must type `GENERATE` to approve CV creation; any other response cancels without creating a document. The template must contain table rows for `Full Name` (or `Name`), `Passport Number`, `Nationality`, `Date of Birth`, and `Date of Expiry`. HireFlow stops rather than creating a CV if required applicant data or one of these template labels is missing. Add optional rows such as `Sex`, `Date of Issue`, and `Place of Birth` when needed. Add `{{PASSPORT_PHOTO}}` in a paragraph where the photo should be inserted. Date of issue and place of birth must be provided manually if required by the template. If a CV with the same applicant filename already exists, generation stops; add `--overwrite` only after checking that replacing it is appropriate.
 
 ## Tests
 ```powershell
