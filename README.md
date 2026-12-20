@@ -1,0 +1,43 @@
+# HireFlow — Employment Document Automation
+
+A local-first Python application grown from an employment-agency workflow: read passport MRZ details and prepare a draft applicant CV from a Word template.
+
+## Capabilities
+- OpenCV preprocessing and Tesseract OCR for the passport's two-line ICAO TD3 MRZ.
+- Field-level and composite MRZ check-digit validation.
+- Conservative two-digit date interpretation; invalid or implausible data is rejected for manual review.
+- Word table population that preserves the first run's formatting in each target cell.
+- Passport photo placement at an explicit `{{PASSPORT_PHOTO}}` template placeholder.
+- Manual entry for date of issue and place of birth; neither is guessed.
+- Safe output filenames, temporary-file saving, and a mandatory review reminder.
+
+## Requirements
+Python 3.10+, Microsoft Word-compatible `.docx` template, and Tesseract OCR installed separately: https://github.com/tesseract-ocr/tesseract
+
+## Install
+```powershell
+python -m venv .venv
+.venv\Scripts\Activate.ps1
+pip install -e ".[dev]"
+```
+
+## Run
+```powershell
+hireflow --passport .\passport.jpg --template .\template.docx --output-dir .\output --tesseract "C:\Program Files\Tesseract-OCR\tesseract.exe"
+```
+The template should contain table rows with field labels such as `Passport Number`, `Nationality`, `Date of Birth`, `Sex`, and `Date of Expiry`. Add `{{PASSPORT_PHOTO}}` in a paragraph where the photo should be inserted. Date of issue and place of birth must be provided manually if required by the template.
+
+## Tests
+```powershell
+pytest
+ruff check .
+```
+
+## Privacy
+Passport images and CVs contain sensitive personal data. Use only with authorization, store files on a trusted local device, limit access, and follow the agency's retention policy. Never commit real applicant files. OCR can misread characters; every generated CV is a draft requiring human verification.
+
+## Scope and limitations
+This version supports TD3 passport MRZ only. OCR depends on image quality and layout. Template labels must match the supported fields. It does not include a database, cloud service, GUI, or batch processing.
+
+## Project origin
+The initial idea came from a real passport-to-CV preparation workflow in an employment-agency setting. The package structure, validation, CLI, document safeguards, tests, and documentation are engineering improvements built on that original workflow.
