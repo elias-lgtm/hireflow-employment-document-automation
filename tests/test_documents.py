@@ -1,6 +1,6 @@
+import pytest
 from docx import Document
 from PIL import Image
-import pytest
 
 from passport_cv.documents import DocumentValidationError, create_applicant_docx, safe_filename
 
