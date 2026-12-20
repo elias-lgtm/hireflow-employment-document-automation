@@ -1,7 +1,8 @@
 """Robust OCR extraction for ICAO TD3 passport MRZ regions."""
+from pathlib import Path
+
 import cv2
 import pytesseract
-from pathlib import Path
 
 from .mrz import MRZError, parse_td3
 
