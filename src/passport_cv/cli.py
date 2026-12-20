@@ -7,6 +7,36 @@ from .mrz import MRZError, parse_td3
 from .ocr import extract_mrz
 
 
+_REVIEW_FIELDS = (
+    "Full Name",
+    "Passport Number",
+    "Nationality",
+    "Date of Birth",
+    "Sex",
+    "Date of Expiry",
+)
+
+
+def review_applicant_fields(fields: dict[str, str]) -> dict[str, str] | None:
+    """Let staff correct OCR output and explicitly approve it before CV creation."""
+    reviewed = fields.copy()
+    print("\nPASSPORT DATA REVIEW")
+    print("Compare each value with the original passport. Press Enter to keep it.")
+    for label in _REVIEW_FIELDS:
+        current = reviewed[label]
+        correction = input(f"{label} [{current}]: ").strip()
+        if correction:
+            reviewed[label] = correction
+
+    reviewed["Name"] = reviewed["Full Name"]
+    confirmation = input(
+        "\nAfter checking the passport, type GENERATE to create the draft CV: "
+    ).strip()
+    if confirmation != "GENERATE":
+        return None
+    return reviewed
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(
         prog="hireflow",
@@ -41,13 +71,22 @@ def main() -> int:
             "Date of Issue": args.date_of_issue or "MANUAL ENTRY REQUIRED",
             "Place of Birth": args.place_of_birth or "MANUAL ENTRY REQUIRED",
         }
+        reviewed_fields = review_applicant_fields(fields)
+        if reviewed_fields is None:
+            print("CV generation cancelled. No document was created.")
+            return 1
+
         output = create_applicant_docx(
-            args.template, args.passport, args.output_dir, fields, overwrite=args.overwrite
+            args.template,
+            args.passport,
+            args.output_dir,
+            reviewed_fields,
+            overwrite=args.overwrite,
         )
         print(f"Draft CV created: {output}")
-        print("Review every field against the original passport.")
+        print("Review the completed CV against the original passport before use.")
         return 0
-    except (MRZError, FileNotFoundError, ValueError, OSError) as exc:
+    except (MRZError, FileNotFoundError, ValueError, OSError, EOFError) as exc:
         parser.exit(2, f"HireFlow: {exc}\n")
 
 
