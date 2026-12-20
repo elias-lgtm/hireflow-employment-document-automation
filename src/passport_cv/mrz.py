@@ -1,11 +1,14 @@
 """Conservative ICAO TD3 passport MRZ parsing and check-digit validation."""
 from __future__ import annotations
+
+import re
 from dataclasses import dataclass
 from datetime import date
-import re
+
 
 class MRZError(ValueError):
     """Raised when passport MRZ text is incomplete or fails validation."""
+
 
 @dataclass(frozen=True)
 class PassportData:
@@ -17,8 +20,10 @@ class PassportData:
     sex: str
     expiry_date: date
 
+
 _WEIGHTS = (7, 3, 1)
 _VALUES = {str(i): i for i in range(10)} | {chr(65+i): 10+i for i in range(26)} | {"<": 0}
+
 
 def check_digit(value: str) -> str:
     try:
@@ -26,6 +31,7 @@ def check_digit(value: str) -> str:
     except KeyError as exc:
         raise MRZError(f"Invalid MRZ character: {exc.args[0]}") from exc
     return str(total % 10)
+
 
 def _date(raw: str, birth: bool) -> date:
     if not re.fullmatch(r"\d{6}", raw):
@@ -38,13 +44,18 @@ def _date(raw: str, birth: bool) -> date:
             candidate = date(century + yy, mm, dd)
         except ValueError:
             continue
-        if birth and candidate <= today and (today - candidate).days <= 125 * 366:
-            candidates.append(candidate)
-        elif not birth and candidate >= date(today.year - 1, today.month, today.day):
+        is_plausible_birth = (
+            birth and candidate <= today and (today - candidate).days <= 125 * 366
+        )
+        is_plausible_expiry = (
+            not birth and candidate >= date(today.year - 1, today.month, today.day)
+        )
+        if is_plausible_birth or is_plausible_expiry:
             candidates.append(candidate)
     if not candidates:
         raise MRZError(f"Could not resolve MRZ date {raw!r}; manual review required")
     return max(candidates) if birth else min(candidates)
+
 
 def parse_td3(text: str) -> PassportData:
     lines = [re.sub(r"\s+", "", line).upper() for line in text.splitlines() if line.strip()]
