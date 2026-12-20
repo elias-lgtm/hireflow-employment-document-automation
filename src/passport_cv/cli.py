@@ -1,12 +1,20 @@
 """HireFlow command-line interface."""
 import argparse
 from pathlib import Path
-from .mrz import parse_td3, MRZError
+
+from .mrz import MRZError, parse_td3
 from .ocr import extract_mrz
 from .documents import create_applicant_docx
 
+
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Prepare a draft applicant CV from a passport MRZ.")
+    parser = argparse.ArgumentParser(
+        prog="hireflow",
+        description=(
+            "HireFlow — Employment Document Automation. "
+            "Prepare a draft applicant CV from a passport MRZ."
+        ),
+    )
     parser.add_argument("--passport", type=Path, required=True)
     parser.add_argument("--template", type=Path, required=True)
     parser.add_argument("--output-dir", type=Path, default=Path("output"))
@@ -17,18 +25,24 @@ def main() -> int:
     try:
         data = parse_td3(extract_mrz(args.passport, args.tesseract))
         full_name = " ".join(x for x in (data.given_names, data.surname) if x)
-        fields = {"Full Name": full_name, "Name": full_name,
-                  "Passport Number": data.passport_number, "Nationality": data.nationality,
-                  "Date of Birth": data.date_of_birth.strftime("%d %b %Y"), "Sex": data.sex,
-                  "Date of Expiry": data.expiry_date.strftime("%d %b %Y"),
-                  "Date of Issue": args.date_of_issue or "MANUAL ENTRY REQUIRED",
-                  "Place of Birth": args.place_of_birth or "MANUAL ENTRY REQUIRED"}
+        fields = {
+            "Full Name": full_name,
+            "Name": full_name,
+            "Passport Number": data.passport_number,
+            "Nationality": data.nationality,
+            "Date of Birth": data.date_of_birth.strftime("%d %b %Y"),
+            "Sex": data.sex,
+            "Date of Expiry": data.expiry_date.strftime("%d %b %Y"),
+            "Date of Issue": args.date_of_issue or "MANUAL ENTRY REQUIRED",
+            "Place of Birth": args.place_of_birth or "MANUAL ENTRY REQUIRED",
+        }
         output = create_applicant_docx(args.template, args.passport, args.output_dir, fields)
         print(f"Draft CV created: {output}")
         print("Review every field against the original passport before use.")
         return 0
     except (MRZError, FileNotFoundError, ValueError, OSError) as exc:
         parser.exit(2, f"HireFlow: {exc}\n")
+
 
 if __name__ == "__main__":
     raise SystemExit(main())
