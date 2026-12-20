@@ -1,6 +1,5 @@
 """HireFlow command-line interface."""
 from pathlib import Path
-
 import argparse
 
 from .documents import create_applicant_docx
