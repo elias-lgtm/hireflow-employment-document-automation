@@ -44,13 +44,15 @@ def _date(raw: str, birth: bool) -> date:
             candidate = date(century + yy, mm, dd)
         except ValueError:
             continue
-        is_plausible_birth = (
-            birth and candidate <= today and (today - candidate).days <= 125 * 366
-        )
-        is_plausible_expiry = (
-            not birth and candidate >= date(today.year - 1, today.month, today.day)
-        )
-        if is_plausible_birth or is_plausible_expiry:
+        if birth:
+            plausible = candidate <= today and (today - candidate).days <= 125 * 366
+        else:
+            # Expiry dates far outside a realistic passport validity window are
+            # rejected rather than silently reinterpreted in another century.
+            earliest = date(today.year - 15, today.month, min(today.day, 28))
+            latest = date(today.year + 20, today.month, min(today.day, 28))
+            plausible = earliest <= candidate <= latest
+        if plausible:
             candidates.append(candidate)
     if not candidates:
         raise MRZError(f"Could not resolve MRZ date {raw!r}; manual review required")
