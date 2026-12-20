@@ -2,9 +2,9 @@
 import argparse
 from pathlib import Path
 
+from .documents import create_applicant_docx
 from .mrz import MRZError, parse_td3
 from .ocr import extract_mrz
-from .documents import create_applicant_docx
 
 
 def main() -> int:
