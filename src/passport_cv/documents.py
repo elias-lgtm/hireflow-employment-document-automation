@@ -1,10 +1,12 @@
 """Safe Word-template population. Applicant documents remain local."""
-from pathlib import Path
 import os
 import re
 import tempfile
+from pathlib import Path
+
 from docx import Document
 from docx.shared import Inches
+
 
 def _replace_cell_text(cell, value: str) -> None:
     paragraph = cell.paragraphs[0] if cell.paragraphs else cell.add_paragraph()
@@ -18,9 +20,11 @@ def _replace_cell_text(cell, value: str) -> None:
         for run in extra.runs:
             run.text = ""
 
+
 def safe_filename(name: str) -> str:
     value = re.sub(r"[^A-Za-z0-9._-]+", "_", name).strip("._")
     return (value[:80] or "applicant") + "_CV.docx"
+
 
 def create_applicant_docx(template: Path, passport_image: Path, output_dir: Path,
                            fields: dict[str, str]) -> Path:
