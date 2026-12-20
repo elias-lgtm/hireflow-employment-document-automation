@@ -1,6 +1,7 @@
 """HireFlow command-line interface."""
-import argparse
 from pathlib import Path
+
+import argparse
 
 from .documents import create_applicant_docx
 from .mrz import MRZError, parse_td3
