@@ -39,7 +39,7 @@ ruff check .
 ```
 
 ## Privacy
-Passport images and CVs contain sensitive personal data. Use only with authorization, store files on a trusted local device, limit access, and follow the agency's retention policy. Never commit real applicant files. OCR can misread characters; every generated CV is a draft requiring human verification.
+Passport images and CVs contain sensitive personal data. Use only with authorization, store files on a trusted local device, limit access, and follow the agency's retention policy. Never commit real applicant files. OCR can misread characters; every generated CV is a draft requiring human verification. CI checks the OCR workflow and Tesseract with synthetic test data, but this does not establish recognition accuracy on real passport scans. Validate image quality and extraction behavior with authorized, appropriately protected test material before operational use.
 
 ## Scope and limitations
 This version supports TD3 passport MRZ only. OCR depends on image quality and layout. Template labels must match the supported fields. It does not include a database, cloud service, GUI, or batch processing.
