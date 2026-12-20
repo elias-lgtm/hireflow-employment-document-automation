@@ -17,14 +17,16 @@ _REVIEW_FIELDS = (
 )
 
 
-def review_applicant_fields(fields: dict[str, str]) -> dict[str, str] | None:
+def review_applicant_fields(
+    fields: dict[str, str], input_fn=input
+) -> dict[str, str] | None:
     """Let staff correct OCR output and explicitly approve it before CV creation."""
     reviewed = fields.copy()
     print("\nPASSPORT DATA REVIEW")
     print("Compare each value with the original passport. Press Enter to keep it.")
     for label in _REVIEW_FIELDS:
         current = reviewed[label]
-        correction = input(f"{label} [{current}]: ").strip()
+        correction = input_fn(f"{label} [{current}]: ").strip()
         if correction:
             reviewed[label] = correction
 
