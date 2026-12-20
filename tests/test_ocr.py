@@ -56,3 +56,31 @@ def test_ocr_rejects_too_small_image(tmp_path):
 
     with pytest.raises(ValueError, match="too small"):
         extract_mrz(image_path)
+
+
+def test_tesseract_reads_synthetic_td3_image(tmp_path):
+    import shutil
+    from pathlib import Path
+
+    from PIL import Image, ImageDraw, ImageFont
+
+    if shutil.which("tesseract") is None:
+        pytest.skip("Tesseract is not installed")
+    font_path = Path("/usr/share/fonts/truetype/dejavu/DejaVuSansMono.ttf")
+    if not font_path.is_file():
+        pytest.skip("DejaVu Sans Mono test font is not installed")
+
+    mrz = valid_mrz()
+    image = Image.new("RGB", (1800, 1000), "white")
+    draw = ImageDraw.Draw(image)
+    font = ImageFont.truetype(str(font_path), 46)
+    first, second = mrz.splitlines()
+    draw.text((180, 790), first, fill="black", font=font)
+    draw.text((180, 855), second, fill="black", font=font)
+    image_path = tmp_path / "synthetic-passport.png"
+    image.save(image_path)
+
+    result = extract_mrz(image_path)
+
+    assert result == mrz
+    assert parse_td3(result).passport_number == "AB1234567"
