@@ -78,7 +78,7 @@ def test_tesseract_reads_synthetic_mrz_characters(tmp_path):
     image.save(image_path)
 
     recognized = pytesseract.image_to_string(
-        image_path,
+        image,
         config="--oem 3 --psm 7 -c tessedit_char_whitelist=ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789",
     )
     assert "AB1234567" in "".join(character for character in recognized if character.isalnum())
