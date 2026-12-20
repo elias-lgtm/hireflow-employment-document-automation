@@ -21,6 +21,11 @@ def main() -> int:
     parser.add_argument("--tesseract", help="Optional path to Tesseract executable.")
     parser.add_argument("--date-of-issue", help="Manual entry; never inferred.")
     parser.add_argument("--place-of-birth", help="Manual entry; never guessed.")
+    parser.add_argument(
+        "--overwrite",
+        action="store_true",
+        help="Replace an existing CV with the same applicant filename.",
+    )
     args = parser.parse_args()
     try:
         data = parse_td3(extract_mrz(args.passport, args.tesseract))
@@ -36,9 +41,11 @@ def main() -> int:
             "Date of Issue": args.date_of_issue or "MANUAL ENTRY REQUIRED",
             "Place of Birth": args.place_of_birth or "MANUAL ENTRY REQUIRED",
         }
-        output = create_applicant_docx(args.template, args.passport, args.output_dir, fields)
+        output = create_applicant_docx(
+            args.template, args.passport, args.output_dir, fields, overwrite=args.overwrite
+        )
         print(f"Draft CV created: {output}")
-        print("Review every field against the original passport before use.")
+        print("Review every field against the original passport.")
         return 0
     except (MRZError, FileNotFoundError, ValueError, OSError) as exc:
         parser.exit(2, f"HireFlow: {exc}\n")
